@@ -238,6 +238,7 @@
 							"ecfFile": "",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -254,6 +255,7 @@
 							"ecfFile": "",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -283,6 +285,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -297,6 +300,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -325,6 +329,7 @@
 							"request": "launch",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -340,6 +345,7 @@
 							"request": "launch",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -368,6 +374,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -382,6 +389,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -410,6 +418,7 @@
 						"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 						"ecfTarget": "hello_world",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -422,6 +431,7 @@
 						"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 						"ecfTarget": "hello_world",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -444,6 +454,7 @@
 						"request": "launch",
 						"ecfTarget": "",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -455,6 +466,7 @@
 						"request": "launch",
 						"ecfTarget": "",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -475,6 +487,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -485,6 +498,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -504,6 +518,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -514,6 +529,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -585,6 +601,11 @@
 								"type": "boolean",
 								"description": "Do not compile",
 								"default": false
+							},
+							"debugMode": {
+								"type": "boolean",
+								"description": "Compile in debug mode (needed to run in the debugger)",
+								"default": true
 							}
 						}
 					}

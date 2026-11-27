@@ -215,9 +215,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							launched = true;
 
 							const filePath = session.configuration.ecfFile ?? '';
-							const defaultCwd = fs.existsSync(filePath) ? path.dirname(filePath) : '.';
+							const defaultCwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.';
 							const ecfTarget = session.configuration.ecfTarget;
 							const compilationOptions = session.configuration.compilationOptions ?? [];
+							const debugMode = session.configuration.debugMode ?? true;
 							const buildDir = session.configuration.buildDir || defaultCwd;
 							const workingDir = session.configuration.workingDir || defaultCwd;
 							const args: string[] = session.configuration.args ?? [];
@@ -230,6 +231,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 									filePath,
 									ecfTarget,
 									compilationOptions,
+									debugMode,
 									buildDir,
 									environmentVariables,
 									context
@@ -250,7 +252,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							// Ensure the Debug Console (REPL) is visible
 							vscode.commands.executeCommand('workbench.debug.action.toggleRepl');
 
-							const name = await getExecutableName(filePath, ecfTarget, context);
+							const name = await getExecutableName(filePath, ecfTarget, buildDir, context);
 							if (!name) {
 								throw new Error(`No executable name found for ${filePath}`);
 							}
