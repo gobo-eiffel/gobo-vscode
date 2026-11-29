@@ -105,6 +105,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 			let nextVariablesReference = 1;
 			let stoppedGeneration = 0;
 			let applicationExited = false;
+			let applicationExiting = false;
 
 			// Eiffel exception categories.
 			let enabledExceptionCategories = normalizeExceptionCategories(
@@ -842,6 +843,11 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							nextVariablesReference = 1;
 							stopped = true;
 						}
+						if (message.event === 'exiting') {
+							applicationExiting = true;
+							// Internal Eiffel debugger protocol event; do not forward to VS Code.
+							return;
+						}
 						// Forward actual DAP events.
 						sendEvent(message.event, message.body ?? {});
 					});
@@ -855,30 +861,18 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							return;
 						}
 
-						if (error.message === 'Eiffel debugger protocol pipe closed.') {
-							// EOF can precede the child process's exit event.
-							// Defer the decision until the process state is known.
-							if (applicationExited) {
-								eiffelDebugger = undefined;
-								return;
-							}
-
-							// Do not immediately treat EOF as a fatal disconnection.
-							// The child process's exit event will handle normal termination.
-							return;
-						}
-
 						eiffelDebugger = undefined;
 
-						// The application has already exited (or is exiting).
-						// Closing the debugger pipe is normal in this case.
 						if (applicationExited || !isRunning() || terminated) {
 							return;
 						}
 
 						if (error.message === 'Eiffel debugger protocol pipe closed.') {
-							// EOF without a corresponding process exit.
-							// The runtime has disconnected unexpectedly.
+							if (applicationExiting) {
+								// Normal application termination.
+								return;
+							}
+
 							sendOutput(
 								'Eiffel debugger connection lost unexpectedly.\n',
 								'stderr'
@@ -895,7 +889,6 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							);
 						}
 
-						// The application may have resumed without our knowledge.
 						stopped = false;
 						stoppedGeneration++;
 						frameIds.clear();
