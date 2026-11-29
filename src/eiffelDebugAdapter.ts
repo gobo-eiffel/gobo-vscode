@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import { spawn } from 'child_process';
 import { compileEiffelSystem, getExecutableName, getEnvironmentVariables } from './eiffelCompiler';
 import { expandEnvVars } from './eiffelUtilities';
-import { EiffelDebugger, EiffelApplicationOptions } from './eiffelDebugger';
+import { EiffelDebugger, EiffelApplicationOptions, EiffelDebuggerTimeoutError } from './eiffelDebugger';
 import { ExceptionCategoryProvider, normalizeExceptionCategories, isExceptionCategoryId } from './eiffelExceptionCategories';
 import type { ChildProcessWithoutNullStreams } from 'child_process';
 import { Readable, Writable } from 'stream';
@@ -104,6 +104,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 			let nextFrameId = 1;
 			let nextVariablesReference = 1;
 			let stoppedGeneration = 0;
+			let applicationExited = false;
 
 			// Eiffel exception categories.
 			let enabledExceptionCategories = normalizeExceptionCategories(
@@ -159,6 +160,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 
 			async function handleRequest(request: any): Promise<void> {
 				const args = request.arguments ?? {};
+				const debugMode = session.configuration.debugMode ?? true;
 
 				try {
 					switch (request.command) {
@@ -169,12 +171,11 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							supportsConfigurationDoneRequest: true,
 							supportsEvaluateForHovers: false,
 							supportsSetVariable: false,
-							supportsVariablePaging: true,
 							supportsTerminateRequest: true,
 							supportsFunctionBreakpoints: false,
 							supportsConditionalBreakpoints: false,
 							supportsHitConditionalBreakpoints: false,
-							supportsDelayedStackTraceLoading: true,
+							supportsDelayedStackTraceLoading: debugMode,
 							supportsStepBack: false,
 							supportsRestartRequest: false,
 							supportsRestartFrame: false,
@@ -218,7 +219,6 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							const defaultCwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.';
 							const ecfTarget = session.configuration.ecfTarget;
 							const compilationOptions = session.configuration.compilationOptions ?? [];
-							const debugMode = session.configuration.debugMode ?? true;
 							const buildDir = session.configuration.buildDir || defaultCwd;
 							const workingDir = session.configuration.workingDir || defaultCwd;
 							const args: string[] = session.configuration.args ?? [];
@@ -270,7 +270,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							await start(exeFile, args, {
 								cwd: workingDir,
 								env: environmentVariables
-							});
+							}, debugMode);
 							sendResponse(request, true);
 							sendEvent('initialized');
 						} catch (error) {
@@ -281,6 +281,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'setBreakpoints': {
+						if (!debugMode) {
+							sendResponse(request, true, { breakpoints: [] });
+							return;
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -313,6 +317,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'setExceptionBreakpoints': {
+						if (!debugMode) {
+							sendResponse(request, true, { breakpoints: [] });
+							return;
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -329,6 +337,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'goboEiffel/setExceptionCategories': {
+						if (!debugMode) {
+							sendResponse(request, true);
+							return;
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -348,6 +360,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'configurationDone': {
+						if (!debugMode) {
+							sendResponse(request, true);
+							return;
+						}
 						try {
 							if (!child || !isRunning()) {
 								throw new Error('Eiffel application is not running.');
@@ -370,6 +386,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'threads': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -384,6 +403,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'stackTrace': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -425,6 +447,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'scopes': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -457,6 +482,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'variables': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -512,6 +540,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'continue': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -534,6 +565,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'pause': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -547,6 +581,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'next': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -569,6 +606,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'stepIn': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -591,6 +631,9 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'stepOut': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
@@ -613,13 +656,25 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 					}
 
 					case 'evaluate': {
+						const expression = args.expression;
+						if (!debugMode) {
+							if (args.context === 'repl') {
+								// Debug Console REPL input is sent to the running program's standard input.
+								writeInput(expression + '\n');
+								sendResponse(request, true, {
+									result: '',
+									variablesReference: 0
+								});
+								return;
+							}
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
 						if (!child || !isRunning()) {
 							throw new Error('Eiffel application is not running.');
 						}
 						if (!eiffelDebugger) {
 							throw new Error('Eiffel debugger is not available.');
 						}
-						const expression = args.expression;
 						const frameId = args.frameId;
 						const context = args.context;
 						if (typeof expression !== 'string') {
@@ -692,7 +747,8 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 			async function start(
 				program: string,
 				args: string[],
-				options: EiffelApplicationOptions
+				options: EiffelApplicationOptions,
+				debugMode: boolean
 			): Promise<void> {
 				if (child) {
 					throw new Error('Eiffel application has already been started.');
@@ -700,72 +756,27 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 
 				const GOBO_DEBUG_PIPE_IN = 4;
 				const GOBO_DEBUG_PIPE_OUT = 3;
+
+				const environment = { ...options.env };
+
+				// Do not inherit debugger pipe settings in run mode.
+				delete environment.GOBO_DEBUG_PIPE_IN;
+				delete environment.GOBO_DEBUG_PIPE_OUT;
+
+				const stdio: any = debugMode
+					? ['pipe', 'pipe', 'pipe', 'pipe', 'pipe']
+					: ['pipe', 'pipe', 'pipe'];
+
+				if (debugMode) {
+					environment.GOBO_DEBUG_PIPE_IN = GOBO_DEBUG_PIPE_IN.toString();
+					environment.GOBO_DEBUG_PIPE_OUT = GOBO_DEBUG_PIPE_OUT.toString();
+				}
+
+				
 				child = spawn(program, args, {
 					cwd: options.cwd,
-					env: { ...options.env, GOBO_DEBUG_PIPE_IN: GOBO_DEBUG_PIPE_IN.toString(), GOBO_DEBUG_PIPE_OUT: GOBO_DEBUG_PIPE_OUT.toString() },
-					stdio: ['pipe', 'pipe', 'pipe', 'pipe', 'pipe']
-				});
-	
-				// FD 3: Eiffel application -> Debug adapter.
-				const eiffelDebuggerOutput = child.stdio[GOBO_DEBUG_PIPE_OUT] as Readable;
-				if (!eiffelDebuggerOutput) {
-					throw new Error('Could not open Eiffel debugger output pipe.');
-				}
-				// FD 4: Debug adapter -> Eiffel application.
-				const eiffelDebuggerInput = child.stdio[GOBO_DEBUG_PIPE_IN] as Writable;
-				if (!eiffelDebuggerInput ) {
-					throw new Error('Could not open Eiffel debugger input pipe.');;
-				}
-				const newDebugger = new EiffelDebugger(
-					eiffelDebuggerOutput,
-					eiffelDebuggerInput
-				);
-				eiffelDebugger = newDebugger;
-
-				newDebugger.on('eiffelDebuggerEvent', (message: any) => {
-					// Eiffel debugger event bodies should follow the DAP event schema.
-					// For example: { event: "stopped", body: { reason: "breakpoint", threadId: 1 } }
-					if (typeof message.event !== 'string') {
-						return;
-					}
-					if (message.event === "started") {
-						// Internal Eiffel debugger protocol event; do not forward to VS Code.
-						return;
-					}
-					if (message.event === 'protocolError') {
-						const errorMessage = message.message ?? 'Unknown Eiffel debugger protocol error.';
-						const error = new Error(`Eiffel debugger protocol error: ${errorMessage}`);
-						newDebugger.close(error);
-						return;
-					}
-					if (message.event === "stopped") {
-						stoppedGeneration++;
-						frameIds.clear();
-						variablesReferences.clear();
-						nextFrameId = 1;
-						nextVariablesReference = 1;
-						stopped = true;
-					}
-					// Forward actual DAP events.
-					sendEvent(message.event, message.body ?? {});
-				});
-
-				newDebugger.on('eiffelDebuggerProtocolWarning', (message: string) => {
-					sendOutput(`Eiffel debugger protocol warning: ${message}\n`);
-				});
-
-				newDebugger.on('closed', (error: Error) => {
-					if (eiffelDebugger !== newDebugger) {
-						return;
-					}
-					eiffelDebugger = undefined;
-					// EOF on the runtime output pipe is expected when the application exits.
-					if (error.message === 'Eiffel debugger protocol pipe closed.') {
-						return;
-					}
-					if (isRunning() && !terminated) {
-						sendOutput(`Eiffel debugger connection closed: ${error.message}\n`);
-					}
+					env: environment,
+					stdio: stdio
 				});
 
 				child.stdout.on('data', data => {
@@ -784,12 +795,121 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 				});
 
 				child.on('exit', (code, signal) => {
+					applicationExited = true;
 					closeDebugger(new Error('Eiffel application exited.'));
 					exit(code, signal);
 					terminate();
 				});
-				await eiffelDebugger.setExceptionCategories(enabledExceptionCategories);
-				await eiffelDebugger.initialize();
+
+				if (debugMode) {
+					// FD 3: Eiffel application -> Debug adapter.
+					const eiffelDebuggerOutput = child.stdio[GOBO_DEBUG_PIPE_OUT] as Readable;
+					if (!eiffelDebuggerOutput) {
+						throw new Error('Could not open Eiffel debugger output pipe.');
+					}
+					// FD 4: Debug adapter -> Eiffel application.
+					const eiffelDebuggerInput = child.stdio[GOBO_DEBUG_PIPE_IN] as Writable;
+					if (!eiffelDebuggerInput ) {
+						throw new Error('Could not open Eiffel debugger input pipe.');;
+					}
+					const newDebugger = new EiffelDebugger(
+						eiffelDebuggerOutput,
+						eiffelDebuggerInput
+					);
+					eiffelDebugger = newDebugger;
+
+					newDebugger.on('eiffelDebuggerEvent', (message: any) => {
+						// Eiffel debugger event bodies should follow the DAP event schema.
+						// For example: { event: "stopped", body: { reason: "breakpoint", threadId: 1 } }
+						if (typeof message.event !== 'string') {
+							return;
+						}
+						if (message.event === "started") {
+							// Internal Eiffel debugger protocol event; do not forward to VS Code.
+							return;
+						}
+						if (message.event === 'protocolError') {
+							const errorMessage = message.message ?? 'Unknown Eiffel debugger protocol error.';
+							const error = new Error(`Eiffel debugger protocol error: ${errorMessage}`);
+							newDebugger.close(error);
+							return;
+						}
+						if (message.event === "stopped") {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							stopped = true;
+						}
+						// Forward actual DAP events.
+						sendEvent(message.event, message.body ?? {});
+					});
+
+					newDebugger.on('eiffelDebuggerProtocolWarning', (message: string) => {
+						sendOutput(`Eiffel debugger protocol warning: ${message}\n`);
+					});
+
+					newDebugger.on('closed', (error: Error) => {
+						if (eiffelDebugger !== newDebugger) {
+							return;
+						}
+
+						if (error.message === 'Eiffel debugger protocol pipe closed.') {
+							// EOF can precede the child process's exit event.
+							// Defer the decision until the process state is known.
+							if (applicationExited) {
+								eiffelDebugger = undefined;
+								return;
+							}
+
+							// Do not immediately treat EOF as a fatal disconnection.
+							// The child process's exit event will handle normal termination.
+							return;
+						}
+
+						eiffelDebugger = undefined;
+
+						// The application has already exited (or is exiting).
+						// Closing the debugger pipe is normal in this case.
+						if (applicationExited || !isRunning() || terminated) {
+							return;
+						}
+
+						if (error.message === 'Eiffel debugger protocol pipe closed.') {
+							// EOF without a corresponding process exit.
+							// The runtime has disconnected unexpectedly.
+							sendOutput(
+								'Eiffel debugger connection lost unexpectedly.\n',
+								'stderr'
+							);
+						} else if (error instanceof EiffelDebuggerTimeoutError) {
+							sendOutput(
+								`Eiffel debugger request timed out: ${error.message}\n`,
+								'stderr'
+							);
+						} else {
+							sendOutput(
+								`Eiffel debugger connection lost: ${error.message}\n`,
+								'stderr'
+							);
+						}
+
+						// The application may have resumed without our knowledge.
+						stopped = false;
+						stoppedGeneration++;
+						frameIds.clear();
+						variablesReferences.clear();
+						nextFrameId = 1;
+						nextVariablesReference = 1;
+
+						// We can no longer safely control or inspect the application.
+						stop();
+					});
+
+					await eiffelDebugger.setExceptionCategories(enabledExceptionCategories);
+					await eiffelDebugger.initialize();
+				}
 			}
 
 			function closeDebugger(error: Error): void {

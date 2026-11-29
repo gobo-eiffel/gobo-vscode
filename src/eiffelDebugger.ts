@@ -37,9 +37,17 @@ interface EiffelDebuggerPendingRequest {
 	timer: ReturnType<typeof setTimeout>;
 }
 
+export class EiffelDebuggerTimeoutError extends Error {
+	constructor(command: string, timeoutMs: number) {
+		super(`Timed out waiting for Eiffel debugger response to '${command}' after ${timeoutMs} ms.`);
+		this.name = 'EiffelDebuggerTimeoutError';
+	}
+}
+
 export class EiffelDebugger extends EventEmitter {
 	private nextId = 1;
 	private buffer = '';
+	private requestQueue: Promise<void> = Promise.resolve();
 	private pending = new Map<number, EiffelDebuggerPendingRequest>();
 	private closed = false;
 	private startedEvent?: EiffelDebuggerEvent;
@@ -217,7 +225,24 @@ export class EiffelDebugger extends EventEmitter {
 		this.close(error);
 	}
 
-	private async request(
+	private request(
+		command: string,
+		args: Record<string, unknown> = {},
+		timeoutMs = EiffelDebugger.REQUEST_TIMEOUT_MS
+	): Promise<EiffelDebuggerResponse> {
+		const operation = this.requestQueue.then(() =>
+			this.requestNow(command, args, timeoutMs)
+		);
+		// A failed request must not poison the queue.
+		this.requestQueue = operation.then(
+			() => undefined,
+			() => undefined
+		);
+
+		return operation;
+	}
+
+	private async requestNow(
 		command: string,
 		args: Record<string, unknown> = {},
 		timeoutMs = EiffelDebugger.REQUEST_TIMEOUT_MS
@@ -234,14 +259,13 @@ export class EiffelDebugger extends EventEmitter {
 		};
 		return new Promise<EiffelDebuggerResponse>((resolve, reject) => {
 			const timer = setTimeout(() => {
-				const pending = this.pending.get(id);
-				if (!pending) {
+				if (!this.pending.has(id)) {
 					return;
 				}
-				this.pending.delete(id);
-				pending.reject(
-					new Error(`Timed out waiting for Eiffel debugger response to '${command}'.`)
-				);
+				// We cannot cancel a request already written to the pipe.
+				// Close the protocol instead of allowing subsequent requests
+				// to execute against an unknown debugger state.
+				this.close(new EiffelDebuggerTimeoutError(command, timeoutMs));
 			}, timeoutMs);
 			this.pending.set(id, { resolve, reject, timer });
 
