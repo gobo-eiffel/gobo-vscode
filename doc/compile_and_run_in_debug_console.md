@@ -1,7 +1,8 @@
 # Compile And Run in the *Debug Console* panel
 
 You can easily **compile and run Eiffel systems** directly from the
-*Run And Debug* panel. When you click **`create a launch.json file`**,
+*Run And Debug* panel. When you click **`create a launch.json file`**
+and choose `Gobo Eiffel` when prompted to select a debugger,
 VS Code automatically generates a file pre-filled with several
 *Launch Configurations*. These can be used as-is or customized for
 more advanced workflows.
@@ -23,15 +24,27 @@ The pre-filled configurations are:
 * [Compile Current Eiffel File](#compile-current-eiffel-file)
 * [Run Current Eiffel File](#run-current-eiffel-file)
 
+After choosing and/or adapting one of these configurations, press `F5`
+to launch compilation and execution. The Eiffel debugger lets you:
+  * Set breakpoints to pause execution at specific locations in the
+    source code.
+  * Step through the program one statement at a time, with support for
+    stepping into, over, and out of features.
+  * Pause and resume program execution.
+  * Stop on Eiffel exceptions, with configurable exception breakpoints,
+    including precondition and postcondition violations.
+  * Inspect the call stack, feature arguments, local variables, and object
+    attributes while execution is paused.
+  * Expand objects to explore their attributes and inspect their values.
+
+![Compile & Run Current Eiffel File](../images/compile_and_run_in_debugger.gif)
+
 Compilation output appears in the *Output* panel, whereas the compiled
-executable runs in the *Debug Console* panel.
+executable runs in the *Debug Console* panel. 
 
-To run the compiled executable in the *Terminal* panel, use the
-[commands](compile_and_run_in_terminal.md) available in the *Command Palette*
-and contextual menus.
-
-> ⚠️ **Limitations:** Breakpoints are not currently supported when running
-> an Eiffel system.
+> ⚠️ To run the compiled executable outside of the debugger in the
+> *Terminal* panel, use the [commands](compile_and_run_in_terminal.md)
+> available in the *Command Palette* and contextual menus.
 
 ## Compile & Run With Workspace ECF File
 
@@ -40,7 +53,10 @@ and contextual menus.
 	"name": "Compile & Run With Workspace ECF File",
 	"type": "eiffel",
 	"request": "launch",
+	"ecfFile": "${workspaceEcfFile}",
+	"ecfTarget": "${workspaceEcfTarget}",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -62,6 +78,13 @@ Use `compilationOptions` to pass flags to the compiler. For example:
 compiles an optimized executable for release.
 See the full list of options in the
 [Gobo Eiffel Compiler documentation](https://www.gobosoft.com/eiffel/gobo/tool/gec/doc/usage.html).
+
+### Debug Mode
+
+Use `debugMode` to indicate that the executable should be equipped with
+debugging information so that breakpoints, step by step execution,
+exceptions and variables inspection will be available when executed
+from the debugger.
 
 ### Build Directory
 
@@ -88,7 +111,7 @@ Pass command-line arguments to the compiled executable:
 ### Working Directory
 
 Specify the working directory for execution of the compiled executable
-(default: folder containing the ECF file):
+(default: same folder as the build directory):
 
 ```json
 "workingDir": "path/to/my/working/folder"
@@ -114,7 +137,10 @@ Set environment variables for compilation and/or execution:
 	"name": "Compile With Workspace ECF File",
 	"type": "eiffel",
 	"request": "launch",
+	"ecfFile": "${workspaceEcfFile}",
+	"ecfTarget": "${workspaceEcfTarget}",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"environmentVariables": {},
 	"compileOnly": true
@@ -134,6 +160,9 @@ All other settings work as described above.
 	"name": "Run With Workspace ECF File",
 	"type": "eiffel",
 	"request": "launch",
+	"ecfFile": "${workspaceEcfFile}",
+	"ecfTarget": "${workspaceEcfTarget}",
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -147,8 +176,8 @@ system described by the workspace ECF file, in the
 *Debug Console* panel.
 
 `runOnly` disables compilation.
-`buildDir` must still point to the folder containing the executable.
-All other settings work as described above.
+`buildDir` must still point to the folder containing the executable, and `debugMode` still indicates that this executable should have been compiled
+with debugging information. All other settings work as described above.
 
 ## Compile & Run With Current ECF File
 
@@ -159,6 +188,7 @@ All other settings work as described above.
 	"request": "launch",
 	"ecfTarget": "",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -193,6 +223,13 @@ compiles an optimized executable for release.
 See the full list of options in the
 [Gobo Eiffel Compiler documentation](https://www.gobosoft.com/eiffel/gobo/tool/gec/doc/usage.html).
 
+### Debug Mode
+
+Use `debugMode` to indicate that the executable should be equipped with
+debugging information so that breakpoints, step by step execution,
+exceptions and variables inspection will be available when executed
+from the debugger.
+
 ### Build Directory
 
 By default, executables and intermediate files are generated in the same folder
@@ -218,7 +255,7 @@ Pass command-line arguments to the compiled executable:
 ### Working Directory
 
 Specify the working directory for execution of the compiled executable
-(default: folder containing the ECF file):
+(default: same folder as the build directory):
 
 ```json
 "workingDir": "path/to/my/working/folder"
@@ -245,6 +282,7 @@ Set environment variables for compilation and/or execution:
 	"type": "eiffel",
 	"request": "launch",
 	"ecfTarget": "",
+	"debugMode": true,
 	"compilationOptions": [],
 	"buildDir": "",
 	"environmentVariables": {},
@@ -267,6 +305,7 @@ All other settings work as described above.
 	"type": "eiffel",
 	"request": "launch",
 	"ecfTarget": "",
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -280,8 +319,8 @@ system described by the ECF file currently open in the *Editor*, in the
 *Debug Console* panel.
 
 `runOnly` disables compilation.
-`buildDir` must still point to the folder containing the executable.
-All other settings work as described above.
+`buildDir` must still point to the folder containing the executable, and `debugMode` still indicates that this executable should have been compiled
+with debugging information. All other settings work as described above.
 
 ## Compile & Run Eiffel System
 
@@ -293,6 +332,7 @@ All other settings work as described above.
 	"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 	"ecfTarget": "hello_world",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -309,6 +349,7 @@ open in the *Editor*. This is just a template to compile and run the
 Replace `ecfFile` and `ecfTarget` with your own values.
 
 `ecfFile` supports environment variables of the form `$VAR` or `${VAR}`.
+Its pathname is relative to the root folder of the workspace.
 
 If you need to compile several Eiffel systems, or need several compilation
 modes or several sets of arguments, you can add more such *Launch Configurations*
@@ -327,6 +368,7 @@ Compile & Run Eiffel System*.
 	"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 	"ecfTarget": "hello_world",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"environmentVariables": {},
 	"compileOnly": true
@@ -351,6 +393,7 @@ modes, you can add more such *Launch Configurations* by clicking on the
 	"request": "launch",
 	"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 	"ecfTarget": "hello_world",
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -376,6 +419,7 @@ arguments, you can add more such *Launch Configurations* by clicking on the
 	"type": "eiffel",
 	"request": "launch",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -385,8 +429,6 @@ arguments, you can add more such *Launch Configurations* by clicking on the
 
 This configuration compiles the Eiffel class currently open in the *Editor*
 and runs it in the *Debug Console* panel.
-
-![Compile & Run Current Eiffel File](../images/compile_and_run_in_debugger.gif)
 
 ### Compilation Options
 
@@ -399,6 +441,13 @@ Use `compilationOptions` to pass flags to the compiler. For example:
 compiles an optimized executable for release.
 See the full list of options in the
 [Gobo Eiffel Compiler documentation](https://www.gobosoft.com/eiffel/gobo/tool/gec/doc/usage.html).
+
+### Debug Mode
+
+Use `debugMode` to indicate that the executable should be equipped with
+debugging information so that breakpoints, step by step execution,
+exceptions and variables inspection will be available when executed
+from the debugger.
 
 ### Build Directory
 
@@ -429,7 +478,7 @@ Pass command-line arguments to the compiled executable:
 ### Working Directory
 
 Specify the working directory for execution of the compiled executable
-(default: folder containing the Eiffel file):
+(default: same folder as the build directory):
 
 ```json
 "workingDir": "path/to/my/working/folder"
@@ -456,6 +505,7 @@ Set environment variables for compilation and/or execution:
 	"type": "eiffel",
 	"request": "launch",
 	"compilationOptions": [],
+	"debugMode": true,
 	"buildDir": "",
 	"environmentVariables": {},
 	"compileOnly": true
@@ -475,6 +525,7 @@ All other settings work as described above.
 	"name": "Run Current Eiffel File",
 	"type": "eiffel",
 	"request": "launch",
+	"debugMode": true,
 	"buildDir": "",
 	"args": [],
 	"workingDir": "",
@@ -487,5 +538,5 @@ This configuration **runs an already-compiled executable** for the Eiffel
 class currently open in the *Editor*, in the *Debug Console* panel.
 
 `runOnly` disables compilation.
-`buildDir` must still point to the folder containing the executable.
-All other settings work as described above.
+`buildDir` must still point to the folder containing the executable, and `debugMode` still indicates that this executable should have been compiled
+with debugging information. All other settings work as described above.

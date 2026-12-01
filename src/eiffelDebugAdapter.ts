@@ -73,13 +73,53 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 				}
 				config.ecfFile = editor.document.fileName;
 			} else {
-				config.ecfFile = await expandEnvVars(config.ecfFile, await getEnvironmentVariables(context), context);
+				let filePath = config.ecfFile;
+				filePath = await expandEnvVars(filePath, await getEnvironmentVariables(context), context);
+				if (!filePath) {
+					vscode.window.showErrorMessage('ECF filename empty');
+					return undefined;
+				}
+				if (!path.isAbsolute(filePath)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					filePath = path.join(workspaceFolder.uri.fsPath, filePath);
+				}
+				config.ecfFile = filePath;
+			}
+			if (config.ecfTarget) {
+				config.ecfTarget = await expandEnvVars(config.ecfTarget, await getEnvironmentVariables(context), context);
 			}
 			if (config.buildDir) {
-				config.buildDir = await expandEnvVars(config.buildDir, await getEnvironmentVariables(context), context);
+				let dirPath = config.buildDir;
+				dirPath = await expandEnvVars(dirPath, await getEnvironmentVariables(context), context);
+				if (dirPath && !path.isAbsolute(dirPath)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					dirPath = path.join(workspaceFolder.uri.fsPath, dirPath);
+				}
+				config.buildDir = dirPath;
 			}
 			if (config.workingDir) {
-				config.workingDir = await expandEnvVars(config.workingDir, await getEnvironmentVariables(context), context);
+				let dirPath = config.workingDir;
+				dirPath = await expandEnvVars(dirPath, await getEnvironmentVariables(context), context);
+				if (dirPath && !path.isAbsolute(dirPath)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					dirPath = path.join(workspaceFolder.uri.fsPath, dirPath);
+				}
+				config.workingDir = dirPath;
 			}
 			config.goboExceptionCategories = exceptionCategoryProvider.getEnabledCategories();
 			return config;
@@ -161,7 +201,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 
 			async function handleRequest(request: any): Promise<void> {
 				const args = request.arguments ?? {};
-				const debugMode = session.configuration.debugMode ?? true;
+				const debugMode = ((session.configuration.debugMode) ? true : false);
 
 				try {
 					switch (request.command) {
@@ -217,11 +257,11 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							launched = true;
 
 							const filePath = session.configuration.ecfFile ?? '';
-							const defaultCwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.';
+							const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 							const ecfTarget = session.configuration.ecfTarget;
 							const compilationOptions = session.configuration.compilationOptions ?? [];
 							const buildDir = session.configuration.buildDir || defaultCwd;
-							const workingDir = session.configuration.workingDir || defaultCwd;
+							const workingDir = session.configuration.workingDir || buildDir;
 							const args: string[] = session.configuration.args ?? [];
 							const userEnv = session.configuration.environmentVariables ?? {};
 							const environmentVariables: NodeJS.ProcessEnv = {...process.env, ...userEnv};

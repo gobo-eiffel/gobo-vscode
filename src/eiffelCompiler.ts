@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
 import { getOrInstallOrUpdateGoboEiffel } from './eiffelInstaller';
-import { resolveEnvironmentVariables, getNthLineSync, openFileInEditor } from './eiffelUtilities';
+import { resolveEnvironmentVariables, expandEnvVars, getNthLineSync, openFileInEditor } from './eiffelUtilities';
 import { createNewGoboEiffelTerminal, executeInTerminal } from './eiffelTerminal';
 
 const outputChannel = vscode.window.createOutputChannel("Gobo Eiffel compilation");
@@ -27,12 +27,12 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -41,12 +41,35 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -70,9 +93,9 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -82,8 +105,19 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
@@ -108,10 +142,10 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -119,11 +153,35 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const configName = 'Run Current Eiffel File';
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -147,7 +205,6 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
 		let lintOptions = [];
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -180,13 +237,13 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = undefined;
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -195,13 +252,39 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			ecfTarget = config.ecfTarget;
+			if (ecfTarget) {
+				ecfTarget = await expandEnvVars(ecfTarget, await getEnvironmentVariables(context), context);
+			}
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -225,10 +308,10 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = undefined;
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -238,9 +321,23 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			ecfTarget = config.ecfTarget;
+			if (ecfTarget) {
+				ecfTarget = await expandEnvVars(ecfTarget, await getEnvironmentVariables(context), context);
+			}
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
@@ -265,11 +362,11 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = undefined;
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -278,11 +375,38 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			ecfTarget = config.ecfTarget;
-			const configBuildDir = config.buildDir;
+			if (ecfTarget) {
+				ecfTarget = await expandEnvVars(ecfTarget, await getEnvironmentVariables(context), context);
+			}
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -306,7 +430,7 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			}
 			filePath = editor.document.uri.fsPath;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		let ecfTarget = undefined;
 		let lintOptions = [];
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -315,6 +439,10 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const configName = 'Compile With Current ECF File';
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
+			ecfTarget = config.ecfTarget;
+			if (ecfTarget) {
+				ecfTarget = await expandEnvVars(ecfTarget, await getEnvironmentVariables(context), context);
+			}
 			lintOptions = config.compilationOptions ?? [];
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
@@ -322,7 +450,7 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showInformationMessage(`Configure this command using the Launch config "${configName}"`);
 		}
 
-		await lintEiffelSystem(filePath, undefined, lintOptions, environmentVariables, context);
+		await lintEiffelSystem(filePath, ecfTarget, lintOptions, environmentVariables, context);
 	});
 	context.subscriptions.push(lintWithEcfFileCmd);
 
@@ -332,13 +460,13 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showErrorMessage('No workspace ECF file selected');
 			return;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = vscode.workspace.getConfiguration('gobo-eiffel').get<string>('workspaceEcfTarget');
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -347,12 +475,35 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -369,10 +520,10 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showErrorMessage('No workspace ECF file selected');
 			return;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = vscode.workspace.getConfiguration('gobo-eiffel').get<string>('workspaceEcfTarget');
 		let compilationOptions = [];
-		let debugMode = true;
+		let debugMode = false;
 		let buildDir = defaultCwd;
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -381,10 +532,20 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const configName = 'Compile With Workspace ECF File';
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
-			ecfTarget = config.ecfTarget;
 			compilationOptions = config.compilationOptions ?? [];
-			debugMode = config.debugMode ?? true;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
@@ -402,11 +563,11 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showErrorMessage('No workspace ECF file selected');
 			return;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '.');
 		let ecfTarget = vscode.workspace.getConfiguration('gobo-eiffel').get<string>('workspaceEcfTarget');
 		let buildDir = defaultCwd;
 		let args = [];
-		let workingDir = defaultCwd;
+		let workingDir = buildDir;
 		let environmentVariables = await getEnvironmentVariables(context);
 
 		const debugConfigs = vscode.workspace.getConfiguration('launch').configurations as any[];
@@ -414,12 +575,35 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 		const configName = 'Run With Workspace ECF File';
 		const config = eiffelConfigs.find(c => c.name === configName);
 		if (config) {
-			ecfTarget = config.ecfTarget;
-			const configBuildDir = config.buildDir;
+			let configBuildDir = config.buildDir;
+			if (configBuildDir) {
+				configBuildDir = await expandEnvVars(configBuildDir, await getEnvironmentVariables(context), context);
+				if (configBuildDir && !path.isAbsolute(configBuildDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configBuildDir = path.join(workspaceFolder.uri.fsPath, configBuildDir);
+				}
+			}
 			buildDir = ((configBuildDir) ? configBuildDir : defaultCwd);
 			args = config.args ?? [];
-			const configWorkingDir = config.workingDir;
-			workingDir = ((configWorkingDir) ? configWorkingDir : defaultCwd);
+			let configWorkingDir = config.workingDir;
+			if (configWorkingDir) {
+				configWorkingDir = await expandEnvVars(configWorkingDir, await getEnvironmentVariables(context), context);
+				if (configWorkingDir && !path.isAbsolute(configWorkingDir)) {
+					const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+					if (!workspaceFolder) {
+						// No workspace open.
+						vscode.window.showErrorMessage('No workspace open');
+						return undefined;
+					}
+					configWorkingDir = path.join(workspaceFolder.uri.fsPath, configWorkingDir);
+				}
+			}
+			workingDir = ((configWorkingDir) ? configWorkingDir : buildDir);
 			const userEnv = await resolveEnvironmentVariables(config.environmentVariables ?? {}, environmentVariables, context);
 			environmentVariables = {...environmentVariables, ...userEnv};
 		} else {
@@ -436,7 +620,7 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showErrorMessage('No workspace ECF file selected');
 			return;
 		}
-		const defaultCwd = ((fs.existsSync(filePath)) ? path.dirname(filePath) : '.');
+		let ecfTarget = vscode.workspace.getConfiguration('gobo-eiffel').get<string>('workspaceEcfTarget');
 		let lintOptions = [];
 		let environmentVariables = await getEnvironmentVariables(context);
 
@@ -452,7 +636,7 @@ export function activateEiffelCompiler(context: vscode.ExtensionContext) {
 			vscode.window.showInformationMessage(`Configure this command using the Launch config "${configName}"`);
 		}
 
-		await lintEiffelSystem(filePath, undefined, lintOptions, environmentVariables, context);
+		await lintEiffelSystem(filePath, ecfTarget, lintOptions, environmentVariables, context);
 	});
 	context.subscriptions.push(lintWithWorkspaceEcfFileCmd);
 
@@ -1107,6 +1291,8 @@ function updateHasWorkspaceEcfFileContext() {
 export async function getEnvironmentVariables(context: vscode.ExtensionContext): Promise<NodeJS.ProcessEnv> {
 	const config = vscode.workspace.getConfiguration("gobo-eiffel");
 	const userEnv = config.get<Record<string, string>>("workspaceEnvironmentVariables") ?? {};
+	const workspaceEcfFile = config.get<Record<string, string>>("workspaceEcfFile") ?? "";
+	const workspaceEcfTarget = config.get<Record<string, string>>("workspaceEcfTarget") ?? "";
 	const resolvedEnv = await resolveEnvironmentVariables(userEnv, process.env, context);
 
 	// ${workspaceFolder}
@@ -1115,10 +1301,20 @@ export async function getEnvironmentVariables(context: vscode.ExtensionContext):
 		const folder = vscode.workspace.workspaceFolders?.[0];
 		workspaceFolderEnv = {"workspaceFolder": folder?.uri.fsPath ?? ""};
 	}
+	let workspaceEcfFileEnv = {};
+	if (process.env.workspaceEcfFile === undefined) {
+		workspaceEcfFileEnv = {"workspaceEcfFile": workspaceEcfFile};
+	}
+	let workspaceEcfTargetEnv = {};
+	if (process.env.workspaceEcfTarget === undefined) {
+		workspaceEcfTargetEnv = {"workspaceEcfTarget": workspaceEcfTarget};
+	}
 
 	return {
 		...process.env,
 		...workspaceFolderEnv,
+		...workspaceEcfFileEnv,
+		...workspaceEcfTargetEnv,
 		...resolvedEnv
 	};
 }
@@ -1459,7 +1655,7 @@ async function spawnCompilationInOutputChannel(
 					errBuffer = errBuffer.slice(idx + 1);
 					const matchCFile = line.match(/zig(\.exe)? clang (.*[\/\\])?([^\/\\]+\.[cS])/);
 					const matchIgnore1 = line.match(/^(output path: )|(include dir: )|(def file: )|(\-Xclang)|(\-target-feature)/);
-					const matchIgnore2 = line.match(/(\-Xclang)|(\-target-feature)/);
+					const matchIgnore2 = line.match(/(\-Xclang)|(\-target-feature)|(zig(\.exe)? clang)/);
 					if (matchCFile) {
 						const cFile = matchCFile[3];
 						outputChannel.appendLine(cFile);
