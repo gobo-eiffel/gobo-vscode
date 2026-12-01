@@ -238,6 +238,7 @@
 							"ecfFile": "",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -254,6 +255,7 @@
 							"ecfFile": "",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -268,6 +270,7 @@
 							"request": "launch",
 							"ecfFile": "",
 							"ecfTarget": "",
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -283,6 +286,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -297,6 +301,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -309,6 +314,7 @@
 							"name": "Run Current Eiffel File",
 							"type": "eiffel",
 							"request": "launch",
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -325,6 +331,7 @@
 							"request": "launch",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -340,6 +347,7 @@
 							"request": "launch",
 							"ecfTarget": "",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -353,6 +361,7 @@
 							"type": "eiffel",
 							"request": "launch",
 							"ecfTarget": "",
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -367,7 +376,10 @@
 							"name": "Compile & Run With Workspace ECF File",
 							"type": "eiffel",
 							"request": "launch",
+							"ecfFile": "${workspaceEcfFile}",
+							"ecfTarget": "${workspaceEcfTarget}",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -381,7 +393,10 @@
 							"name": "Compile With Workspace ECF File",
 							"type": "eiffel",
 							"request": "launch",
+							"ecfFile": "${workspaceEcfFile}",
+							"ecfTarget": "${workspaceEcfTarget}",
 							"compilationOptions": [],
+							"debugMode": true,
 							"buildDir": "",
 							"environmentVariables": {},
 							"compileOnly": true
@@ -394,6 +409,9 @@
 							"name": "Run With Workspace ECF File",
 							"type": "eiffel",
 							"request": "launch",
+							"ecfFile": "${workspaceEcfFile}",
+							"ecfTarget": "${workspaceEcfTarget}",
+							"debugMode": true,
 							"buildDir": "",
 							"args": [],
 							"workingDir": "",
@@ -410,6 +428,7 @@
 						"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 						"ecfTarget": "hello_world",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -422,6 +441,7 @@
 						"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 						"ecfTarget": "hello_world",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -432,6 +452,7 @@
 						"request": "launch",
 						"ecfFile": "${GOBO}/library/common/example/hello_world/system.ecf",
 						"ecfTarget": "hello_world",
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -444,6 +465,7 @@
 						"request": "launch",
 						"ecfTarget": "",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -455,6 +477,7 @@
 						"request": "launch",
 						"ecfTarget": "",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -464,6 +487,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"ecfTarget": "",
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -474,7 +498,10 @@
 						"name": "Compile & Run With Workspace ECF File",
 						"type": "eiffel",
 						"request": "launch",
+						"ecfFile": "${workspaceEcfFile}",
+						"ecfTarget": "${workspaceEcfTarget}",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -484,7 +511,10 @@
 						"name": "Compile With Workspace ECF File",
 						"type": "eiffel",
 						"request": "launch",
+						"ecfFile": "${workspaceEcfFile}",
+						"ecfTarget": "${workspaceEcfTarget}",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -493,6 +523,9 @@
 						"name": "Run With Workspace ECF File",
 						"type": "eiffel",
 						"request": "launch",
+						"ecfFile": "${workspaceEcfFile}",
+						"ecfTarget": "${workspaceEcfTarget}",
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -504,6 +537,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -514,6 +548,7 @@
 						"type": "eiffel",
 						"request": "launch",
 						"compilationOptions": [],
+						"debugMode": true,
 						"buildDir": "",
 						"environmentVariables": {},
 						"compileOnly": true
@@ -522,6 +557,7 @@
 						"name": "Run Current Eiffel File",
 						"type": "eiffel",
 						"request": "launch",
+						"debugMode": true,
 						"buildDir": "",
 						"args": [],
 						"workingDir": "",
@@ -565,7 +601,7 @@
 							},
 							"workingDir": {
 								"type": "string",
-								"description": "Where to run the executable (default: folder of ECF file)",
+								"description": "Where to run the executable (default: same folder as buildDir)",
 								"default": ""
 							},
 							"environmentVariables": {
@@ -585,12 +621,31 @@
 								"type": "boolean",
 								"description": "Do not compile",
 								"default": false
+							},
+							"debugMode": {
+								"type": "boolean",
+								"description": "Compile in debug mode (needed to run in the debugger)",
+								"default": true
 							}
 						}
 					}
 				}
 			}
 		],
+		"breakpoints": [
+			{
+				"language": "eiffel"
+			}
+		],
+		"views": {
+			"debug": [
+				{
+					"id": "goboEiffelExceptionCategories",
+					"name": "Eiffel Exceptions",
+					"icon": "$(symbol-event)"
+				}
+			]
+		},
 		"submenus": [
 			{
 				"id": "gobo-eiffel.compileAndRunSubmenu",
@@ -896,14 +951,14 @@
 		"test": "vscode-test"
 	},
 	"devDependencies": {
-		"@vscode/vsce": "^3.0.0",
 		"@types/mocha": "^10.0.10",
-		"@types/node": "22.x",
+		"@types/node": "^22.20.5",
 		"@types/vscode": "^1.104.0",
 		"@typescript-eslint/eslint-plugin": "^8.42.0",
 		"@typescript-eslint/parser": "^8.42.0",
 		"@vscode/test-cli": "^0.0.11",
 		"@vscode/test-electron": "^2.5.2",
+		"@vscode/vsce": "^3.0.0",
 		"eslint": "^9.34.0",
 		"typescript": "^5.9.2"
 	}

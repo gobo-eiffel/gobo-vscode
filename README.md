@@ -4,7 +4,7 @@ Bring the power of the
 [*Gobo Eiffel*](https://www.gobosoft.com) toolchain directly into
 Visual Studio Code, providing full language support for the
 [Eiffel programming language](https://en.wikipedia.org/wiki/Eiffel_%28programming_language%29).
-This extension lets you **edit, navigate, compile and run Eiffel
+This extension lets you **edit, navigate, compile, run and debug Eiffel
 programs** seamlessly — ideal for both **beginners discovering
 Eiffel** and **experienced developers** who want an efficient workflow.
 
@@ -58,7 +58,7 @@ targets:
    * **Contract view**
    * **Context-aware code completion**
    * **Inline error reporting**
-   * **Compilation and execution**
+   * **Compilation, execution and debugging**
 
 ## 🧩 At a Glance
 
@@ -69,7 +69,7 @@ targets:
 | Navigation | Jump to definitions, implementations and types |
 | Hierarchy exploration | Call hierarchy, client/supplier relationships and inheritance trees |
 | Contract view | Class text with no implementation details |
-| Compilation | Compile and run Eiffel programs directly from VS Code |
+| Compilation | Compile, run and debug Eiffel programs directly from VS Code |
 | Error reporting | Inline errors and integration with the Problems panel |
 | Execution | Launch configurations |
 | Integrated terminal | Preconfigured Gobo Eiffel command-line environment |
@@ -112,19 +112,6 @@ targets:
 
   ![Go To Definition](images/go_to_definition.gif)
 
-* **Compile & run from VS Code**
-
-  * Command to
-    [compile the current Eiffel file](https://gobo-eiffel.github.io/gobo-vscode/doc/compile_and_run_in_terminal.html)
-    from the *Command Palette* or contextual menus.
-  * Automatically run after compilation in the *Terminal* panel.
-  * Set arguments and environment variables using *Launch
-    Configurations*.
-  * Generate and use ECF files for more advanced compilation
-    settings.
-
-  ![Compile & Run Eiffel File](images/compile_and_run_in_terminal.gif)
-
 * **Inline error reporting**
 
   Compilation errors appear as you type, with red squiggles in the
@@ -140,14 +127,38 @@ targets:
 
   ![Integrated terminal](images/new_gobo_eiffel_terminal.gif)
 
-* **Debug configurations**
+* **Compile & run from VS Code**
+
+  * Command to
+    [compile the current Eiffel file](https://gobo-eiffel.github.io/gobo-vscode/doc/compile_and_run_in_terminal.html)
+    from the *Command Palette* or contextual menus.
+  * Automatically run after compilation in the *Terminal* panel.
+  * Set arguments and environment variables using *Launch
+    Configurations*.
+  * Generate and use ECF files for more advanced compilation
+    settings.
+
+  ![Compile & Run Eiffel File](images/compile_and_run_in_terminal.gif)
+
+* **Debugging support**
 
   Easily create
   [launch configurations](https://gobo-eiffel.github.io/gobo-vscode/doc/compile_and_run_in_debug_console.html)
   for your Eiffel programs.
   Pass custom arguments and environment variables, and choose
   between compile & run, compile-only or run-only modes from the
-  *Run And Debug* panel or by pressing `F5`.
+  *Run And Debug* panel or by pressing `F5`. The Eiffel debugger
+  lets you:
+  * Set breakpoints to pause execution at specific locations in the
+    source code.
+  * Step through the program one statement at a time, with support for
+    stepping into, over, and out of features.
+  * Pause and resume program execution.
+  * Stop on Eiffel exceptions, with configurable exception breakpoints,
+    including precondition and postcondition violations.
+  * Inspect the call stack, feature arguments, local variables, and object
+    attributes while execution is paused.
+  * Expand objects to explore their attributes and inspect their values.
 
   ![Compile & run Eiffel in Debugger](images/compile_and_run_in_debugger.gif)
 

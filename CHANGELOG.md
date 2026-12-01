@@ -5,6 +5,26 @@ here.
 
 ---
 
+## [1.8.0] – 1 December 2026
+
+### Added
+
+* 🐞 **Eiffel debugging support**:
+  * Debug Eiffel applications directly from VS Code, with a dedicated
+    Eiffel debugger.
+  * Set breakpoints to pause execution at specific locations in the
+    source code.
+  * Step through the program one statement at a time, with support for
+    stepping into, over, and out of features.
+  * Pause and resume program execution.
+  * Stop on Eiffel exceptions, with configurable exception breakpoints,
+    including precondition and postcondition violations.
+  * Inspect the call stack, feature arguments, local variables, and object
+    attributes while execution is paused.
+  * Expand objects to explore their attributes and inspect their values.
+
+---
+
 ## [1.7.0] – 23 October 2026
 
 ### Improved
