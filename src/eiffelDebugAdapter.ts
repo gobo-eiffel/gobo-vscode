@@ -552,6 +552,21 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 								reply = await eiffelDebugger.localVariables(threadId, variablesReference.id, filter, start, count);
 								break;
 							}
+							case 'object_test_locals': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.objectTestLocalVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'iteration_cursors': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.iterationCursorVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'inline_separate_arguments': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.inlineSeparateArgumentVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
 							case 'attributes': {
 								const typeId = variablesReference.typeId ?? 0;
 								reply = await eiffelDebugger.attributeVariables(variablesReference.id, typeId, filter, start, count);

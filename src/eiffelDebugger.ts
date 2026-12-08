@@ -162,6 +162,30 @@ export class EiffelDebugger extends EventEmitter {
 		return response;
 	}
 
+	public async objectTestLocalVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('objectTestLocalVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async iterationCursorVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('iterationCursorVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async inlineSeparateArgumentVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('inlineSeparateArgumentVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
 	public async attributeVariables(objectAddress: string, typeId: number, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
 		const response = await this.request('attributeVariables', { objectAddress, typeId, filter, start, count });
 		if (!response.success) {
@@ -370,6 +394,9 @@ export class EiffelDebugger extends EventEmitter {
 				break;
 			case 'argumentVariables':
 			case 'localVariables':
+			case 'objectTestLocalVariables':
+			case 'iterationCursorVariables':
+			case 'inlineSeparateArgumentVariables':
 				bytes = Buffer.from(String(message.arguments?.threadId), 'utf8');
 				length = encodeUint16(bytes.length);
 				this.eiffelDebuggerInput.write(length);
