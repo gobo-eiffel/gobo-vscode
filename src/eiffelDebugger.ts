@@ -194,6 +194,30 @@ export class EiffelDebugger extends EventEmitter {
 		return response;
 	}
 
+	public async scoopVariables(threadId: number, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopVariables', { threadId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async scoopRegionVariables(regionAddress: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopRegionVariables', { regionAddress, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async scoopSessionVariables(sessionAddress: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopSessionVariables', { sessionAddress, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
 	public async continue(): Promise<EiffelDebuggerResponse> {
 		const response = await this.request('continue');
 		if (!response.success) {
@@ -424,6 +448,60 @@ export class EiffelDebugger extends EventEmitter {
 				this.eiffelDebuggerInput.write(length);
 				this.eiffelDebuggerInput.write(bytes);
 				bytes = Buffer.from(String(message.arguments?.typeId), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopVariables':
+				bytes = Buffer.from(String(message.arguments?.threadId), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopRegionVariables':
+				bytes = Buffer.from(String(message.arguments?.regionAddress), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopSessionVariables':
+				bytes = Buffer.from(String(message.arguments?.sessionAddress), 'utf8');
 				length = encodeUint16(bytes.length);
 				this.eiffelDebuggerInput.write(length);
 				this.eiffelDebuggerInput.write(bytes);

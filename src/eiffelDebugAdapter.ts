@@ -574,6 +574,19 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 								reply = await eiffelDebugger.attributeVariables(variablesReference.id, typeId, filter, start, count);
 								break;
 							}
+							case 'scoop': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.scoopVariables(threadId, filter, start, count);
+								break;
+							}
+							case 'scoop_region': {
+								reply = await eiffelDebugger.scoopRegionVariables(variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'scoop_session': {
+								reply = await eiffelDebugger.scoopSessionVariables(variablesReference.id, filter, start, count);
+								break;
+							}
 							default: {
 								throw new Error(`Unknown variable kind ${variablesReference.kind}.`);
 							}
