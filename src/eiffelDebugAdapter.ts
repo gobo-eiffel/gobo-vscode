@@ -662,6 +662,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.continue();
 							sendResponse(request, true, reply.body);
@@ -703,6 +710,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.next(threadId);
 							sendResponse(request, true, reply.body);
@@ -728,6 +742,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.stepIn(threadId);
 							sendResponse(request, true, reply.body);
@@ -753,6 +774,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.stepOut(threadId);
 							sendResponse(request, true, reply.body);
