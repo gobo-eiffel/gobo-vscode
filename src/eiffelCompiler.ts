@@ -1654,8 +1654,8 @@ async function spawnCompilationInOutputChannel(
 					const line = errBuffer.slice(0, idx);
 					errBuffer = errBuffer.slice(idx + 1);
 					const matchCFile = line.match(/zig(\.exe)? clang (.*[\/\\])?([^\/\\]+\.[cS])/);
-					const matchIgnore1 = line.match(/^(output path: )|(include dir: )|(def file: )|(\-Xclang)|(\-target-feature)/);
-					const matchIgnore2 = line.match(/(\-Xclang)|(\-target-feature)|(zig(\.exe)? clang)/);
+					const matchIgnore1 = line.match(/^(output path: )|(include dir: )|(def file: )|(\-Xclang)|(\-target\-feature)/);
+					const matchIgnore2 = line.match(/(\-Xclang)|(\-target\-feature)|(zig(\.exe)? clang)/);
 					if (matchCFile) {
 						const cFile = matchCFile[3];
 						outputChannel.appendLine(cFile);

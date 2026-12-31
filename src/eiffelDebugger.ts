@@ -162,8 +162,56 @@ export class EiffelDebugger extends EventEmitter {
 		return response;
 	}
 
+	public async objectTestLocalVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('objectTestLocalVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async iterationCursorVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('iterationCursorVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async inlineSeparateArgumentVariables(threadId: number, frameId: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('inlineSeparateArgumentVariables', { threadId, frameId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
 	public async attributeVariables(objectAddress: string, typeId: number, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
 		const response = await this.request('attributeVariables', { objectAddress, typeId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async scoopVariables(threadId: number, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopVariables', { threadId, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async scoopRegionVariables(regionAddress: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopRegionVariables', { regionAddress, filter, start, count });
+		if (!response.success) {
+			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
+		}
+		return response;
+	}
+
+	public async scoopSessionVariables(sessionAddress: string, filter: string, start: number, count: number): Promise<EiffelDebuggerResponse> {
+		const response = await this.request('scoopSessionVariables', { sessionAddress, filter, start, count });
 		if (!response.success) {
 			throw new Error(response.message ?? 'Eiffel debugger configuration failed.');
 		}
@@ -370,6 +418,9 @@ export class EiffelDebugger extends EventEmitter {
 				break;
 			case 'argumentVariables':
 			case 'localVariables':
+			case 'objectTestLocalVariables':
+			case 'iterationCursorVariables':
+			case 'inlineSeparateArgumentVariables':
 				bytes = Buffer.from(String(message.arguments?.threadId), 'utf8');
 				length = encodeUint16(bytes.length);
 				this.eiffelDebuggerInput.write(length);
@@ -397,6 +448,60 @@ export class EiffelDebugger extends EventEmitter {
 				this.eiffelDebuggerInput.write(length);
 				this.eiffelDebuggerInput.write(bytes);
 				bytes = Buffer.from(String(message.arguments?.typeId), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopVariables':
+				bytes = Buffer.from(String(message.arguments?.threadId), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopRegionVariables':
+				bytes = Buffer.from(String(message.arguments?.regionAddress), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.filter), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.start), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				bytes = Buffer.from(String(message.arguments?.count), 'utf8');
+				length = encodeUint16(bytes.length);
+				this.eiffelDebuggerInput.write(length);
+				this.eiffelDebuggerInput.write(bytes);
+				break;
+			case 'scoopSessionVariables':
+				bytes = Buffer.from(String(message.arguments?.sessionAddress), 'utf8');
 				length = encodeUint16(bytes.length);
 				this.eiffelDebuggerInput.write(length);
 				this.eiffelDebuggerInput.write(bytes);

@@ -5,6 +5,26 @@ here.
 
 ---
 
+## [1.9.0] – 31 December 2026
+
+### Improved
+
+* 🐞 **Eiffel debugging support**:
+  * Inspect the values of object-test locals, iteration cursors and inline
+    separate entities while execution is paused.
+  * Inspect SCOOP information:
+    * The region to which each Eiffel object belongs.
+    * The location in the Eiffel code where each region was created.
+    * The list of separate calls waiting to be executed.
+    * Whether each separate call is synchronous or asynchronous.
+    * Whether a region is passive or not.
+    * Whether a synchronous call is being executed on behalf of another
+      region's processor (displayed in a shaded font in the call stack).
+  * Jump to the declaration in the Eiffel code of a variable directly from
+    the debugger using `Ctrl-click` on the corresponding value.
+
+---
+
 ## [1.8.0] – 1 December 2026
 
 ### Added
@@ -30,9 +50,9 @@ here.
 ### Improved
 
 * ⚙️ **Error reporting**:
-    * Added a setting to disable reporting of validity errors in classes
+  * Added a setting to disable reporting of validity errors in classes
       that are not reachable from the root class.
-    * Added a setting to disable reporting of unused local variable warnings.
+  * Added a setting to disable reporting of unused local variable warnings.
 
 ---
 
@@ -58,7 +78,6 @@ here.
 ### Fixed
 
 * 🍎 **Gobo Eiffel installation on macOS**:
-
   * Fixed an issue that prevented Gobo Eiffel from being installed on macOS:
     * The progress bar was blocked at 0% because it was reading the output
       of `tar` from `stdout` instead of `stderr`.
@@ -70,7 +89,6 @@ here.
 ### Fixed
 
 * 🍎 **Gobo Eiffel installation on macOS**:
-
   * Fixed an issue that prevented Gobo Eiffel from being installed on macOS.
     * The installation process now correctly handles the system `tar`
       implementation used by macOS.

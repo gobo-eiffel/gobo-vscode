@@ -143,6 +143,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 			let columnsStartAt1 = true;
 			let nextFrameId = 1;
 			let nextVariablesReference = 1;
+			let nextLocationReference = 1;
 			let stoppedGeneration = 0;
 			let applicationExited = false;
 			let applicationExiting = false;
@@ -155,6 +156,7 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 			// These maps are used by the DAP scopes/variables requests.
 			const variablesReferences = new Map<number, { kind: string, id: string, threadId?: number, typeId?: number }>();
 			const frameIds = new Map<number, { threadId: number, frameId: string }>();
+			const locationReferences = new Map<number, { source: { name: string, path: string}, line: number, column: number }>();
 
 			function sendEvent(event: string, body: Record<string, unknown> = {}) {
 				emitter.fire({
@@ -552,9 +554,37 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 								reply = await eiffelDebugger.localVariables(threadId, variablesReference.id, filter, start, count);
 								break;
 							}
+							case 'object_test_locals': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.objectTestLocalVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'iteration_cursors': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.iterationCursorVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'inline_separate_arguments': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.inlineSeparateArgumentVariables(threadId, variablesReference.id, filter, start, count);
+								break;
+							}
 							case 'attributes': {
 								const typeId = variablesReference.typeId ?? 0;
 								reply = await eiffelDebugger.attributeVariables(variablesReference.id, typeId, filter, start, count);
+								break;
+							}
+							case 'scoop': {
+								const threadId = variablesReference.threadId ?? 0;
+								reply = await eiffelDebugger.scoopVariables(threadId, filter, start, count);
+								break;
+							}
+							case 'scoop_region': {
+								reply = await eiffelDebugger.scoopRegionVariables(variablesReference.id, filter, start, count);
+								break;
+							}
+							case 'scoop_session': {
+								reply = await eiffelDebugger.scoopSessionVariables(variablesReference.id, filter, start, count);
 								break;
 							}
 							default: {
@@ -575,8 +605,48 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 								variable.variablesReference = nextVariablesReference;
 								nextVariablesReference++;
 							}
+							const declarationLocationReference = variable.declarationLocationReference;
+							if (declarationLocationReference && typeof declarationLocationReference !== 'number') {
+								if (!linesStartAt1) {
+									if (declarationLocationReference.line && typeof declarationLocationReference.line === 'number') {
+										declarationLocationReference.line--;
+									}
+								}
+								if (!columnsStartAt1) {
+									if (declarationLocationReference.column && typeof declarationLocationReference.column === 'number') {
+										declarationLocationReference.column--;
+									}
+								}
+								locationReferences.set(
+									nextLocationReference,
+									declarationLocationReference
+								);
+								variable.declarationLocationReference = nextLocationReference;
+								// `declarationLocationReference` does not seem to be supported in VS Code.
+								// Use `valueLocationReference` as a workaround.
+								variable.valueLocationReference = nextLocationReference;
+								nextLocationReference++;
+							}
 						}
 						sendResponse(request, true, { variables });
+						return;
+					}
+
+					case 'locations': {
+						if (!debugMode) {
+							throw new Error("Debugging is not available when 'debugMode' is false.");
+						}
+						if (!child || !isRunning()) {
+							throw new Error('Eiffel application is not running.');
+						}
+						if (!eiffelDebugger) {
+							throw new Error('Eiffel debugger is not available.');
+						}
+						const locationReference = locationReferences.get(args.locationReference);
+						if (!locationReference) {
+							throw new Error(`Unknown location reference ${args.locationReference}.`);
+						}
+						sendResponse(request, true, locationReference);
 						return;
 					}
 
@@ -592,6 +662,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.continue();
 							sendResponse(request, true, reply.body);
@@ -633,6 +710,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.next(threadId);
 							sendResponse(request, true, reply.body);
@@ -658,6 +742,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.stepIn(threadId);
 							sendResponse(request, true, reply.body);
@@ -683,6 +774,13 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						}
 						const threadId = args.threadId;
 						try {
+							stoppedGeneration++;
+							frameIds.clear();
+							variablesReferences.clear();
+							locationReferences.clear();
+							nextFrameId = 1;
+							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = false;
 							const reply = await eiffelDebugger.stepOut(threadId);
 							sendResponse(request, true, reply.body);
@@ -879,8 +977,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 							stoppedGeneration++;
 							frameIds.clear();
 							variablesReferences.clear();
+							locationReferences.clear();
 							nextFrameId = 1;
 							nextVariablesReference = 1;
+							nextLocationReference = 1;
 							stopped = true;
 						}
 						if (message.event === 'exiting') {
@@ -933,8 +1033,10 @@ export function activateEiffelDebugAdapter(context: vscode.ExtensionContext) {
 						stoppedGeneration++;
 						frameIds.clear();
 						variablesReferences.clear();
+						locationReferences.clear();
 						nextFrameId = 1;
 						nextVariablesReference = 1;
+						nextLocationReference = 1;
 
 						// We can no longer safely control or inspect the application.
 						stop();
